@@ -38,7 +38,9 @@ jobs:
         with:
           context: images/${{ matrix.image }}
           platforms: linux/amd64,linux/arm64
-          build-args: ${{ matrix.args }}
+          build-args: |
+            BASE_IMAGE=${{ env.REGISTRY }}:base_alpine
+            ${{ matrix.args }}
           push: true
           tags: ${{ env.REGISTRY }}:${{ matrix.image }}-${{ matrix.variant }}
           cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.variant }}

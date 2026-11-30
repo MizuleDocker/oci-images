@@ -18,7 +18,7 @@ Docker images, published to `ghcr.io/powercasgamer/oci-images`.
 | `installers_alpine`, `installers_debian`, `installers_ubuntu` | Installer images on those bases |
 | `bun1` | Bun on `base_debian` |
 | `nodejs22`, `nodejs24`, `nodejs26` | Node.js LTS on `base_debian` |
-| `pnpm-node22`, `pnpm-node24`, `pnpm-node26` | Alpine Node.js + pnpm, `container` user (uid 1000), bash, git, curl, ssh, rsync |
+| `pnpm-node22`, `pnpm-node24`, `pnpm-node26` | Node.js + pnpm on `base_alpine` (`container` user, bash, git, curl, ssh, rsync, STARTUP entrypoint) |
 
 ## Add an image
 
