@@ -1,0 +1,110 @@
+name: calagopus
+
+# Images from calagopus/oci-images (base, installers, bun, nodejs) with openssh-client added to the base.
+# Tags: base_<distro>, installers_<distro>, bun<v>, nodejs<v>
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - base/**
+      - bun/**
+      - installers/**
+      - nodejs/**
+      - .github/actions/**
+      - .github/workflows/calagopus.yml
+  pull_request:
+    paths:
+      - base/**
+      - bun/**
+      - installers/**
+      - nodejs/**
+      - .github/actions/**
+      - .github/workflows/calagopus.yml
+  schedule:
+    - cron: "0 5 * * 1" # weekly rebuild for upstream base-image updates
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: calagopus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  base:
+    name: base_${{ matrix.base }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [alpine, debian, ubuntu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-image
+        with:
+          tag: base_${{ matrix.base }}
+          context: ./base
+          file: ./base/${{ matrix.base }}/Dockerfile
+          test: id
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  installers:
+    name: installers_${{ matrix.installer }}
+    needs: base
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        installer: [alpine, debian, ubuntu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-image
+        with:
+          tag: installers_${{ matrix.installer }}
+          base: base_${{ matrix.installer }}
+          context: ./installers
+          file: ./installers/${{ matrix.installer }}/Dockerfile
+          entrypoint: false
+          test: 'test "$(id -u)" = 0 && jq --version'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  bun:
+    name: bun${{ matrix.version }}
+    needs: base
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["1"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-image
+        with:
+          tag: bun${{ matrix.version }}
+          base: base_debian
+          context: ./bun
+          build-args: BUN_VERSION=${{ matrix.version }}
+          test: bun --version
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  nodejs:
+    name: nodejs${{ matrix.version }}
+    needs: base
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["22", "24", "26"] # LTS lines the eggs offer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-image
+        with:
+          tag: nodejs${{ matrix.version }}
+          base: base_debian
+          context: ./nodejs
+          build-args: NODE_VERSION=${{ matrix.version }}
+          test: ssh -V && npm --version
+          github-token: ${{ secrets.GITHUB_TOKEN }}
