@@ -38,6 +38,10 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Lowercase the repository name
+      shell: bash
+      run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV" # GHCR rejects uppercase letters
+
     - name: Set up QEMU
       uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
@@ -58,15 +62,15 @@ runs:
         context: ${{ inputs.context }}
         file: ${{ inputs.file }}
         load: true
-        tags: ghcr.io/${{ github.repository }}:${{ inputs.tag }}
+        tags: ghcr.io/${{ env.IMAGE_REPO }}:${{ inputs.tag }}
         build-args: |
-          ${{ inputs.base && format('BASE_IMAGE=ghcr.io/{0}:{1}', github.repository, inputs.base) || '' }}
+          ${{ inputs.base && format('BASE_IMAGE=ghcr.io/{0}:{1}', env.IMAGE_REPO, inputs.base) || '' }}
           ${{ inputs.build-args }}
 
     - name: Test image
       shell: bash
       env:
-        IMAGE: ghcr.io/${{ github.repository }}:${{ inputs.tag }}
+        IMAGE: ghcr.io/${{ env.IMAGE_REPO }}:${{ inputs.tag }}
         TEST: ${{ inputs.test }}
         ENTRYPOINT: ${{ inputs.entrypoint }}
       run: |
@@ -84,7 +88,7 @@ runs:
         file: ${{ inputs.file }}
         platforms: ${{ inputs.platforms }}
         push: ${{ github.event_name != 'pull_request' }}
-        tags: ghcr.io/${{ github.repository }}:${{ inputs.tag }}
+        tags: ghcr.io/${{ env.IMAGE_REPO }}:${{ inputs.tag }}
         build-args: |
-          ${{ inputs.base && format('BASE_IMAGE=ghcr.io/{0}:{1}', github.repository, inputs.base) || '' }}
+          ${{ inputs.base && format('BASE_IMAGE=ghcr.io/{0}:{1}', env.IMAGE_REPO, inputs.base) || '' }}
           ${{ inputs.build-args }}
