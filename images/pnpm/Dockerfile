@@ -16,10 +16,10 @@ ENV PNPM_HOME=/home/container/.local/share/pnpm \
 COPY --from=node /usr/local /usr/local
 COPY --from=node /opt /opt
 
-# libstdc++ is what the musl Node.js build links against.
+# libstdc++ (and libatomic, needed since Node 26) is what the musl Node.js build links against.
 # npm, not corepack: corepack is not bundled in Node 25+.
 USER root
-RUN apk add --no-cache libstdc++ \
+RUN apk add --no-cache libatomic libstdc++ \
     && npm install -g --no-fund --no-audit pnpm@${PNPM_VERSION} \
     && npm cache clean --force
 USER container
