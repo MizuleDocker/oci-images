@@ -15,6 +15,7 @@ RUN         apk upgrade --no-cache \
                 dumb-init \
                 git \
                 iproute2 \
+                nss_wrapper \
                 openssh-client \
                 openssl \
                 rsync \

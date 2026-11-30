@@ -8,6 +8,21 @@ export TZ
 INTERNAL_IP=$(ip route get 1 | awk '{print $(NF-2);exit}')
 export INTERNAL_IP
 
+# The panel may run the server as a uid that has no passwd entry, and ssh refuses to start without one
+# ("No user exists for uid"). Give that uid an entry through nss_wrapper.
+if ! id -un > /dev/null 2>&1; then
+    NSS_WRAPPER_LIB=$(find /usr/lib -name 'libnss_wrapper.so' 2> /dev/null | head -n 1)
+    if [ -n "$NSS_WRAPPER_LIB" ]; then
+        NSS_WRAPPER_PASSWD=$(mktemp)
+        NSS_WRAPPER_GROUP=$(mktemp)
+        cat /etc/passwd > "$NSS_WRAPPER_PASSWD"
+        cat /etc/group > "$NSS_WRAPPER_GROUP"
+        echo "container_$(id -u):x:$(id -u):$(id -g):container:${HOME:-/home/container}:/bin/bash" >> "$NSS_WRAPPER_PASSWD"
+        echo "container_$(id -g):x:$(id -g):" >> "$NSS_WRAPPER_GROUP"
+        export NSS_WRAPPER_PASSWD NSS_WRAPPER_GROUP LD_PRELOAD="$NSS_WRAPPER_LIB"
+    fi
+fi
+
 # Switch to the container's working directory
 cd /home/container || exit 1
 

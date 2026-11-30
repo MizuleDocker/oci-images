@@ -22,6 +22,7 @@ RUN         apt-get update \
                 libjpeg62 \
                 libncursesw6 \
                 libstdc++6 \
+                libnss-wrapper \
                 locales \
                 lsof \
                 netbase \
