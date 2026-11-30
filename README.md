@@ -12,7 +12,7 @@ Docker images, published to `ghcr.io/powercasgamer/oci-images`.
 
 | Tag | Contents |
 |---|---|
-| `pnpm-node22`, `pnpm-node24`, `pnpm-node26` | Calagopus Node.js image + pnpm |
+| `pnpm-node22`, `pnpm-node24`, `pnpm-node26` | Alpine Node.js + pnpm, `container` user (uid 1000), bash, git, curl |
 
 ## Add an image
 
