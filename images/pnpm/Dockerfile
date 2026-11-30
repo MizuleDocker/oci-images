@@ -10,7 +10,7 @@ ENV PNPM_HOME=/home/container/.local/share/pnpm \
 
 # Tools egg install/startup scripts expect, plus the `container` user (uid 1000, replacing `node`).
 # npm, not corepack: corepack is not bundled in Node 25+.
-RUN apk add --no-cache bash git curl ca-certificates tzdata tini \
+RUN apk add --no-cache bash git curl openssh-client rsync ca-certificates tzdata tini \
     && deluser --remove-home node \
     && adduser -D -u 1000 -h /home/container -s /bin/bash container \
     && npm install -g --no-fund --no-audit pnpm@${PNPM_VERSION} \

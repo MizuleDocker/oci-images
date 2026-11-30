@@ -1,6 +1,6 @@
 name: calagopus
 
-# Images from calagopus/oci-images (base, installers, bun, nodejs) with openssh-client added to the base.
+# Images from calagopus/oci-images (base, installers, bun, nodejs) with openssh-client and rsync added to the base.
 # Tags: base_<distro>, installers_<distro>, bun<v>, nodejs<v>
 
 on:
@@ -48,7 +48,7 @@ jobs:
           tag: base_${{ matrix.base }}
           context: ./base
           file: ./base/${{ matrix.base }}/Dockerfile
-          test: id
+          test: ssh -V && rsync --version
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   installers:
@@ -68,7 +68,7 @@ jobs:
           context: ./installers
           file: ./installers/${{ matrix.installer }}/Dockerfile
           entrypoint: false
-          test: 'test "$(id -u)" = 0 && jq --version'
+          test: 'test "$(id -u)" = 0 && jq --version && ssh -V && rsync --version'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   bun:
@@ -87,7 +87,7 @@ jobs:
           base: base_debian
           context: ./bun
           build-args: BUN_VERSION=${{ matrix.version }}
-          test: bun --version
+          test: bun --version && ssh -V && rsync --version
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   nodejs:
@@ -106,5 +106,5 @@ jobs:
           base: base_debian
           context: ./nodejs
           build-args: NODE_VERSION=${{ matrix.version }}
-          test: ssh -V && npm --version
+          test: npm --version && ssh -V && rsync --version
           github-token: ${{ secrets.GITHUB_TOKEN }}

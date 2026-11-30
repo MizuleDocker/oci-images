@@ -17,6 +17,7 @@ RUN         apk upgrade --no-cache \
                 iproute2 \
                 openssh-client \
                 openssl \
+                rsync \
                 tar \
                 tzdata \
                 xz \

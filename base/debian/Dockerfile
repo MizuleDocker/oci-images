@@ -28,6 +28,7 @@ RUN         apt-get update \
                 openssh-client \
                 openssl \
                 sqlite3 \
+                rsync \
                 tar \
                 tzdata \
                 xz-utils \
