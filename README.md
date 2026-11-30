@@ -6,9 +6,8 @@ Docker images, published to `ghcr.io/powercasgamer/oci-images`.
 
 - `images/<name>/Dockerfile` — one dir per published image
 - `templates/` — generic Dockerfiles to copy into projects (not published)
-- `.github/workflows/build.yml` — pnpm matrix build, multi-arch, weekly rebuild
 - `base/`, `installers/`, `bun/`, `nodejs/` — copied from [calagopus/oci-images](https://github.com/calagopus/oci-images) (MIT), with `openssh-client` and `rsync` added to the base images so `git pull` over SSH works at startup
-- `.github/workflows/calagopus.yml` — builds those four, GHCR only, amd64 and arm64
+- `.github/workflows/build.yml` — builds every image to GHCR (amd64 and arm64), but only the ones whose directory changed. A change to `base/`, `.github/actions/` or the workflow rebuilds all of them, as do the weekly schedule and manual runs
 
 ## Images
 
@@ -23,7 +22,7 @@ Docker images, published to `ghcr.io/powercasgamer/oci-images`.
 ## Add an image
 
 1. Create `images/<name>/Dockerfile`.
-2. Add `include` entries to the matrix in `build.yml`.
+2. Add a job for it to `build.yml`, a flag for it in the `changes` job, and a path to the `on.push.paths` and `on.pull_request.paths` lists.
 
 Tags are `<name>-<variant>`.
 
